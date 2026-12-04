@@ -16,6 +16,7 @@ app.get("/test", (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error : ", error);
   }
+  res.send("error")
 });
 // Health check route
 app.get("/health", (req: Request, res: Response) => {
