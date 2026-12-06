@@ -42,20 +42,51 @@ Run the compiled server:
 npm start
 ```
 
+## Configuration
+
+Copy `.env.example` to `.env` for local development.
+
+| Variable | Description |
+| --- | --- |
+| `PORT` | Port the server listens on (default `3000`) |
+| `DOWNLOAD_SIGNING_KEY` | Secret used to sign temporary download links |
+
 ## API Endpoints
 
-- `GET /` - Hello World endpoint
-  - Response: `{"message": "Hello World!"}`
-- `GET /health` - Health check endpoint
-  - Response: `{"status": "ok", "timestamp": "ISO timestamp"}`
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/` | Hello World |
+| `GET` | `/health` | Health check: `{"status": "ok", "timestamp": "..."}` |
+| `GET` | `/inventory/:sku` | Current stock level for a SKU |
+| `POST` | `/webhooks/inventory` | Warehouse stock update: `{"sku": "SKU-1001", "delta": -2}` |
+| `POST` | `/reports/exports` | Generate a sales CSV export: `{"days": 30}` |
+| `GET` | `/reports/exports/:id` | Download a generated export |
+| `GET` | `/orders/:id` | Order summary |
+| `GET` | `/shipping/quote?zip=&weightKg=` | Ground shipping estimate |
+| `GET` | `/cart/estimate?items=SKU-1001:2,SKU-1004:1` | Cart subtotal, shipping and total |
+| `POST` | `/analytics/events` | Newline-delimited JSON event batch (`Content-Type: application/x-ndjson`) |
+| `GET` | `/items?page=&pageSize=` | Paginated item catalog |
+| `GET` | `/downloads/:fileId/link` | Signed, expiring download link |
+| `GET` | `/downloads/:fileId?expires=&signature=` | Validate a download link |
+| `GET` | `/partners/:partnerId/status` | Reachability check for a partner API |
 
 ## Project Structure
 
 ```
 express-ts-test-server/
-├── src/           # TypeScript source files
-│   └── index.ts   # Main server file
-├── dist/          # Compiled JavaScript (generated)
-├── package.json   # Project dependencies and scripts
-└── tsconfig.json  # TypeScript configuration
+├── src/
+│   ├── index.ts        # App setup; registers every router in src/routes
+│   ├── server.ts       # Loads .env and starts the HTTP server
+│   ├── routes/         # One Express router per feature area
+│   ├── services/       # Domain logic used by routes
+│   └── lib/            # Shared helpers (HTTP client, config)
+├── dist/               # Compiled JavaScript (generated)
+├── .github/workflows/  # Build and Cloud Run deploy
+├── package.json
+└── tsconfig.json
 ```
+
+## Deployment
+
+Every push to `main` builds the project and deploys it to Cloud Run
+(`asia-south1`) through GitHub Actions; see `.github/workflows/deploy.yml`.
